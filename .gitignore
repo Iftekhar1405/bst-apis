@@ -1,0 +1,27 @@
+# dependencies
+/node_modules
+
+# IDE
+/.idea
+/.awcache
+/.vscode
+
+# misc
+npm-debug.log
+*.log
+
+# example
+/quick-start
+
+# tests
+/test
+/coverage
+/.nyc_output
+/src/metadata.ts
+
+# dist
+/dist
+.DS_Store
+# environment
+.env
+/documentation
