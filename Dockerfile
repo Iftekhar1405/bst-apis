@@ -1,43 +1,44 @@
+# ===============================
+# Builder stage
+# ===============================
+FROM node:20-alpine AS builder
 
-# PRODUCTION DOCKERFILE
-# ---------------------
-# This Dockerfile allows to build a Docker image of the NestJS application
-# and based on a NodeJS 16 image. The multi-stage mechanism allows to build
-# the application in a "builder" stage and then create a lightweight production
-# image containing the required dependencies and the JS build files.
-# 
-# Dockerfile best practices
-# https://docs.docker.com/develop/develop-images/dockerfile_best-practices/
-# Dockerized NodeJS best practices
-# https://github.com/nodejs/docker-node/blob/master/docs/BestPractices.md
-# https://www.bretfisher.com/node-docker-good-defaults/
-# http://goldbergyoni.com/checklist-best-practice-of-node-js-in-production/
+ENV NODE_ENV=build
 
-FROM node:16-alpine as builder
-
-ENV NODE_ENV build
-
+# Use non-root user
 USER node
 WORKDIR /home/node
 
-COPY package*.json ./
+# Copy dependency files first (better caching)
+COPY --chown=node:node package*.json ./
+
+# Install dependencies
 RUN npm ci
 
+# Copy application source
 COPY --chown=node:node . .
-RUN npm run build \
-    && npm prune --production
 
-# ---
+# Build the NestJS app
+RUN npm run build && npm prune --production
 
-FROM node:16-alpine
+# ===============================
+# Production stage
+# ===============================
+FROM node:20-alpine
 
-ENV NODE_ENV production
+ENV NODE_ENV=production
 
+# Use non-root user
 USER node
 WORKDIR /home/node
 
+# Copy only what is needed for runtime
 COPY --from=builder --chown=node:node /home/node/package*.json ./
-COPY --from=builder --chown=node:node /home/node/node_modules/ ./node_modules/
-COPY --from=builder --chown=node:node /home/node/dist/ ./dist/
+COPY --from=builder --chown=node:node /home/node/node_modules ./node_modules
+COPY --from=builder --chown=node:node /home/node/dist ./dist
 
+# Expose app port (optional but good practice)
+EXPOSE 3000
+
+# Start the app
 CMD ["node", "dist/server.js"]
