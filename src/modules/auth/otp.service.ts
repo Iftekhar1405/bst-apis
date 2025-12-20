@@ -10,7 +10,7 @@ export class OTPService {
     ) { }
 
     async sendOtp(data: any) {
-        const isFixed = data.contact === "8708460190" || data.contact === "9896617066"
+        const isFixed = data.contact === "9993796250"
         data.otp = isFixed ? 3322 : process.env.OTP_MODE === "test" ? 1234 : generateOtpRandom();
         data.token = generateIdCharacters(30);
 
