@@ -46,6 +46,6 @@ COPY --from=builder --chown=node:node /home/node/dist ./dist
 # Remove dev dependencies safely
 RUN npm prune --omit=dev
 
-EXPOSE 3000
+EXPOSE 5413
 
 CMD ["node", "dist/server.js"]
