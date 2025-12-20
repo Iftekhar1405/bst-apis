@@ -48,4 +48,4 @@ RUN npm prune --omit=dev
 
 EXPOSE 5413
 
-CMD ["node", "dist/server.js"]
+CMD ["node", "dist/main.js"]
