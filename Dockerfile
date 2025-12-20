@@ -3,23 +3,28 @@
 # ===============================
 FROM node:20-alpine AS builder
 
-ENV NODE_ENV=build
+ENV NODE_ENV=development
 
-# Use non-root user
+# SWC requires glibc compatibility on Alpine
+RUN apk add --no-cache libc6-compat
+
 USER node
 WORKDIR /home/node
 
-# Copy dependency files first (better caching)
+# Copy dependency manifests
 COPY --chown=node:node package*.json ./
 
-# Install dependencies
+# Install ALL deps (including dev)
 RUN npm ci
 
-# Copy application source
+# Ensure SWC is available for Nest build
+RUN npm install --no-save @swc/core @swc/cli
+
+# Copy source code
 COPY --chown=node:node . .
 
-# Build the NestJS app
-RUN npm run build && npm prune --production
+# Build NestJS
+RUN npm run build
 
 # ===============================
 # Production stage
@@ -28,17 +33,19 @@ FROM node:20-alpine
 
 ENV NODE_ENV=production
 
-# Use non-root user
+RUN apk add --no-cache libc6-compat
+
 USER node
 WORKDIR /home/node
 
-# Copy only what is needed for runtime
+# Copy runtime deps only
 COPY --from=builder --chown=node:node /home/node/package*.json ./
 COPY --from=builder --chown=node:node /home/node/node_modules ./node_modules
 COPY --from=builder --chown=node:node /home/node/dist ./dist
 
-# Expose app port (optional but good practice)
+# Remove dev dependencies safely
+RUN npm prune --omit=dev
+
 EXPOSE 3000
 
-# Start the app
 CMD ["node", "dist/server.js"]
