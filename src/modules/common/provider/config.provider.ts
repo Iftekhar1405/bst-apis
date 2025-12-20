@@ -1,9 +1,9 @@
-import  Joi from 'joi';
-import  _ from 'lodash';
+import Joi from 'joi';
+import _ from 'lodash';
 
 import { Service } from '../../tokens';
 import { Config } from '../model';
-import  dotenv from 'dotenv' // see https://github.com/motdotla/dotenv#how-do-i-use-dotenv-with-import
+import dotenv from 'dotenv' // see https://github.com/motdotla/dotenv#how-do-i-use-dotenv-with-import
 import { valueToBoolean } from '../../../utils/ToBoolean';
 
 export const configProvider = {
@@ -53,11 +53,11 @@ export const configProvider = {
             },
             mongoConfig: env.DB_URI?.startsWith("mongodb+srv") ? {
                 uri: env.DB_URI,
-                retryWrites:true,
-                dbName:env.DB_NAME,
-                w:"majority",
-                appName:"primary"
-            } :  {
+                retryWrites: true,
+                dbName: env.DB_NAME,
+                w: "majority",
+                appName: "primary"
+            } : {
                 uri: env.DB_URI,
                 retryWrites: true,
                 dbName: env.DB_NAME,
@@ -70,13 +70,13 @@ export const configProvider = {
                     url: `redis://${process.env.REDIS_HOST || '127.0.0.1'}:${parseInt(process.env.REDIS_PORT as string, 10) || 6379}`,
                     database: parseInt(process.env.REDIS_DATABASE as string, 10) || 2,
                 } : {
-                    url: `rediss://${process.env.REDIS_USER}:${process.env.REDIS_PASSWORD}@${process.env.REDIS_HOST || '127.0.0.1'}:${parseInt(process.env.REDIS_PORT as string, 10) || 6379}`,
+                    url: `redis://${process.env.REDIS_USER}:${process.env.REDIS_PASSWORD}@${process.env.REDIS_HOST || '127.0.0.1'}:${parseInt(process.env.REDIS_PORT as string, 10) || 6379}`,
                     database: parseInt(process.env.REDIS_DATABASE as string, 10) || 2,
                 }
             },
             awsS3Config: {
-                region:process.env.AWS_REGION || 'ap-south-1',
-                credentials:{
+                region: process.env.AWS_REGION || 'ap-south-1',
+                credentials: {
                     accessKeyId: `${env.AWS_S3_ACCESS_KEY_ID}`,
                     secretAccessKey: `${env.AWS_S3_SECRET_ACCESS_KEY}`,
                 },
@@ -84,7 +84,7 @@ export const configProvider = {
 
             doSpacesConfig: {
                 region: `${env.DO_REGION}`,
-                endpoint: "https://"+process.env.DO_REGION+".digitaloceanspaces.com",
+                endpoint: "https://" + process.env.DO_REGION + ".digitaloceanspaces.com",
                 credentials: {
                     accessKeyId: `${env.DO_ACCESS_KEY}`,
                     secretAccessKey: `${env.DO_SECRET_ACCESS_KEY}`,
