@@ -7,8 +7,6 @@ import helmet from "helmet";
 import { ApplicationModule } from "./modules/app.module";
 import { CommonModule, LogInterceptor } from "./modules/common";
 import { SessionContextIdStrategy } from "./session-contextid-strategy";
-import { RedisService } from "./shared/redis.service";
-import { RedisIoAdapter } from "./socket-io-redis.adapter";
 
 
 const API_DEFAULT_PORT = 5444;
@@ -61,33 +59,7 @@ async function bootstrap(): Promise<void> {
     const logInterceptor = app.select(CommonModule).get(LogInterceptor);
     app.useGlobalInterceptors(logInterceptor);
 
-    try {
-        const redisService = app.get(RedisService);
-        const pubClient = redisService.getClient();
 
-        // Create a duplicate client for pub/sub pattern (required by Socket.IO Redis adapter)
-        const subClient = pubClient.duplicate();
-
-        // Wait for the duplicate client to connect
-        await new Promise<void>((resolve, reject) => {
-            subClient.once("ready", () => {
-                console.log("✓ Redis subscriber client connected for Socket.IO");
-                resolve();
-            });
-            subClient.once("error", (err) => {
-                console.error("✗ Redis subscriber client error:", err);
-                reject(err);
-            });
-        });
-
-        const redisIoAdapter = new RedisIoAdapter(app, pubClient, subClient);
-
-        app.useWebSocketAdapter(redisIoAdapter);
-        console.log("✓ Socket.IO Redis adapter initialized successfully");
-    } catch (error) {
-        console.error("✗ Failed to initialize Redis adapter:", error);
-        console.error("WebSocket will run in single-instance mode");
-    }
 
 
 

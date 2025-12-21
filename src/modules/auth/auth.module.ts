@@ -3,6 +3,7 @@ import { JwtModule, JwtModuleOptions } from '@nestjs/jwt';
 import { MongooseModule } from '@nestjs/mongoose';
 import { CommonModule, Config } from '../common';
 import { AccountDbName, AccountEntity, AccountSchema } from '../schema/account.schema';
+import { Otp, OtpSchema } from '../schema/otp.schema';
 import { UserDatabaseName, UserEntity, UserSchema } from '../schema/user-schema';
 import { Service } from '../tokens';
 import { AccountService } from './accounts.service';
@@ -24,6 +25,9 @@ import { AccountController } from './accounts.controller';
             name: UserEntity.name,
             schema: UserSchema,
             collection: UserDatabaseName
+        }, {
+            name: Otp.name,
+            schema: OtpSchema,
         }]
         ),
         JwtModule.registerAsync({

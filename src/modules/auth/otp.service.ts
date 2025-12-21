@@ -1,12 +1,14 @@
 import { Injectable } from '@nestjs/common';
-import { RedisService } from '../../shared/redis.service';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
 import { generateIdCharacters, generateOtpRandom } from '../../utils/GenerateCharacter';
+import { Otp, OtpDocument } from '../schema/otp.schema';
 
 
 @Injectable()
 export class OTPService {
     constructor(
-        private redisService: RedisService,
+        @InjectModel(Otp.name) private otpModel: Model<OtpDocument>,
     ) { }
 
     async sendOtp(data: any) {
@@ -16,7 +18,15 @@ export class OTPService {
 
         if (data.contact) {
             const otp = { ...data }
-            await this.redisService.setex(`otp-token:${data.token}`, 10 * 60, JSON.stringify(data))
+
+            // Create OTP document in MongoDB (TTL will auto-delete after 10 minutes)
+            await this.otpModel.create({
+                token: data.token,
+                otp: String(data.otp),
+                contact: data.contact,
+                account: data.account,
+            });
+
             if (!isFixed) {
                 // Messaging service removed
             }
@@ -25,9 +35,10 @@ export class OTPService {
     }
 
     async verifyOtp(data: { token: string, otp: string }) {
-        // console.log({ token: data.token, otp: data.otp })
         const otp = await this.isValid(data.token, data.otp);
         if (otp && otp.account) {
+            // Delete OTP after successful verification
+            await this.otpModel.deleteOne({ token: data.token });
             return otp
         }
         else {
@@ -36,12 +47,10 @@ export class OTPService {
     }
 
     async isValid(token: any, otp: any) {
-        // let findOtp: any = await this.redisService.get(`otp:${otp}`)
-        let findOtp: any = await this.redisService.get(`otp-token:${token}`)
+        const findOtp = await this.otpModel.findOne({ token }).lean();
         console.log({ findOtp })
 
-        if (findOtp && typeof findOtp === 'string') {
-            findOtp = JSON.parse(findOtp)
+        if (findOtp) {
             if (String(findOtp.otp) === String(otp)) {
                 return findOtp
             }

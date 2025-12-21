@@ -5,7 +5,6 @@ import { CommonModule, Config } from "./common";
 import { Service } from "./tokens";
 
 import { HttpModule } from "@nestjs/axios";
-import { BullModule } from "@nestjs/bullmq";
 import { EventEmitterModule } from "@nestjs/event-emitter";
 import { ScheduleModule } from "@nestjs/schedule";
 import { ServeStaticModule } from "@nestjs/serve-static";
@@ -39,12 +38,6 @@ import { LeadModule } from "./lead/lead.module";
             },
         }),
 
-        BullModule.forRoot({
-            connection: {
-                host: "localhost", // or your Redis instance
-                port: 6379,
-            },
-        }),
 
         forwardRef(() => AuthModule),
         ScheduleModule.forRoot(),

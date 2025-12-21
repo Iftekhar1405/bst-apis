@@ -37,36 +37,6 @@ export const configProvider = {
             SWAGGER_ENABLE: _.toNumber(env.SWAGGER_ENABLE),
             DB_URI: `${env.DB_URI}`,
             JWT_SECRET: `${env.JWT_SECRET}`,
-            bullConfig: {
-                connection: (() => {
-                    const redisUrl = env.REDIS_URL || 'redis://127.0.0.1:6379';
-                    const parsedUrl = new URL(redisUrl);
-
-                    const config: any = {
-                        host: parsedUrl.hostname || '127.0.0.1',
-                        port: parsedUrl.port ? parseInt(parsedUrl.port, 10) : 6379,
-                        db: env.QUEUE_REDIS_DB ? parseInt(env.QUEUE_REDIS_DB, 10) : (parsedUrl.pathname ? parseInt(parsedUrl.pathname.slice(1), 10) : 34),
-                        family: 4, // Force IPv4 to avoid IPv6 DNS issues
-                        enableOfflineQueue: false,
-                        maxRetriesPerRequest: null,
-                    };
-
-                    // Add authentication if present in URL
-                    if (parsedUrl.username) {
-                        config.username = decodeURIComponent(parsedUrl.username);
-                    }
-                    if (parsedUrl.password) {
-                        config.password = decodeURIComponent(parsedUrl.password);
-                    }
-
-                    // Add TLS if using rediss:// protocol
-                    if (parsedUrl.protocol === 'rediss:') {
-                        config.tls = {};
-                    }
-
-                    return config;
-                })(),
-            },
             mongoConfig: env.DB_URI?.startsWith("mongodb+srv") ? {
                 uri: env.DB_URI,
                 retryWrites: true,
@@ -80,18 +50,6 @@ export const configProvider = {
                 authSource: "admin",
             },
 
-            redis: {
-                enabled: valueToBoolean(process.env.REDIS),
-                config: (() => {
-                    const redisUrl = env.REDIS_URL || 'redis://127.0.0.1:6379';
-                    const parsedUrl = new URL(redisUrl);
-
-                    return {
-                        url: redisUrl,
-                        database: env.REDIS_DATABASE ? parseInt(env.REDIS_DATABASE, 10) : (parsedUrl.pathname ? parseInt(parsedUrl.pathname.slice(1), 10) : 2)
-                    };
-                })(),
-            },
             awsS3Config: {
                 region: process.env.AWS_REGION || 'ap-south-1',
                 credentials: {

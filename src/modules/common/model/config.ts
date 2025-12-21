@@ -1,12 +1,7 @@
 import { S3ClientConfig } from "@aws-sdk/client-s3";
-import { BullRootModuleOptions } from "@nestjs/bullmq";
 import { MongooseModuleOptions } from "@nestjs/mongoose";
-import { RedisClientOptions } from '@redis/client'
 
-interface RedisConfigOptions {
-    enabled: boolean;
-    config: RedisClientOptions
-}
+
 
 export interface Config {
 
@@ -21,12 +16,6 @@ export interface Config {
     readonly JWT_SECRET: string;
 
     readonly mongoConfig: MongooseModuleOptions
-    // readonly mongoConfig2: MongooseModuleOptions;
-
-
-    readonly redis: RedisConfigOptions
-
-    readonly bullConfig: BullRootModuleOptions,
 
     readonly awsS3Config: S3ClientConfig
 
